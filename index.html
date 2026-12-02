@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pemeriksa Integrasi ITBX–DPBZ | DPMPTSP Kota Tegal</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#12345a;--blue:#1e5b91;--bg:#f3f6fa;--line:#dce4ee;--muted:#64748b;--green:#16845b;--red:#c43d4d;--amber:#a86b08}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#172b42;font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(115deg,#102e50,#1c5687);color:white;padding:26px max(20px,calc((100% - 1180px)/2))}
+header .eyebrow{opacity:.78;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700}
+header h1{margin:6px 0;font-size:26px;line-height:1.2}header p{margin:6px 0 0;opacity:.86}
+main{max-width:1180px;margin:22px auto;padding:0 18px 44px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 12px #1c36500a}
+.panel h2{font-size:16px;margin:0 0 12px;color:#183b60}
+.uploads{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.upload{border:1.5px dashed #b7c7d8;border-radius:12px;padding:16px;background:#fbfdff}
+.upload label{display:block;font-weight:700;margin-bottom:6px}.upload small{display:block;color:var(--muted);margin-bottom:10px}
+input[type=file]{width:100%;font-size:13px}
+.file-name{margin-top:8px;color:var(--green);font-size:12px;overflow-wrap:anywhere}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+button{border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--blue);color:white}
+button.secondary{background:#e9eff6;color:#244565}button:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:12px;color:var(--muted)}
+.status{margin-top:12px;padding:10px 12px;border-radius:9px;background:#eef4fa;color:#294d70}
+.status.error{background:#fff0f1;color:#9d2736}.status.success{background:#eaf7f0;color:#176b4b}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.metric{background:white;border:1px solid var(--line);border-radius:12px;padding:15px}
+.metric .label{color:var(--muted);font-size:12px;font-weight:600}.metric .value{font-size:25px;font-weight:800;margin-top:3px;color:#173e66}
+.metric.good .value{color:var(--green)}.metric.bad .value{color:var(--red)}
+.pill{display:inline-block;border-radius:20px;padding:3px 9px;font-size:11px;font-weight:700;background:#eaf0f7;color:#34536f}
+.pill.ok{background:#e7f6ee;color:#13734e}.pill.warn{background:#fff4df;color:#94600b}.pill.bad{background:#ffeaec;color:#a82d3b}
+.hidden{display:none!important}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0}
+select,input[type=search]{border:1px solid #cbd7e3;border-radius:8px;padding:8px 10px;background:white;color:#203a54}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;min-width:760px;font-size:12px}
+th{background:#edf3f8;color:#294a68;text-align:left;position:sticky;top:0;z-index:1}
+th,td{padding:9px 10px;border-bottom:1px solid #e8edf3;vertical-align:top}
+tr:last-child td{border-bottom:0}td.code{font-family:Consolas,monospace;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:25px}
+.zone-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.zone{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#fbfdff}
+.zone strong{display:block;color:#1c4c78}.zone span{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:8px}
+@media(max-width:720px){.uploads{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}header h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">DPMPTSP Kota Tegal · Quality Control Database</div>
+  <h1>Pemeriksa Integrasi ITBX–DPBZ</h1>
+  <p>Validasi kesesuaian daftar KBLI dan status kegiatan pada setiap zona/subzona RDTR.</p>
+</header>
+<main>
+  <section class="panel">
+    <h2>1. Unggah file sumber</h2>
+    <div class="uploads">
+      <div class="upload">
+        <label for="itbxFile">File referensi ITBX</label>
+        <small>Excel sumber: cekITBX_berusaha_kbli_2025_5digit.xlsx · Sheet ITBX</small>
+        <input id="itbxFile" type="file" accept=".xlsx,.xls">
+        <div class="file-name" id="itbxName">Belum ada file dipilih</div>
+      </div>
+      <div class="upload">
+        <label for="dpbzFile">File database DPBZ</label>
+        <small>Excel hasil konversi DPBZ · Sheet pertama harus memuat 12 kolom format DPBZ</small>
+        <input id="dpbzFile" type="file" accept=".xlsx,.xls">
+        <div class="file-name" id="dpbzName">Belum ada file dipilih</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="checkBtn" disabled>Periksa Integrasi</button>
+      <button class="secondary" id="resetBtn">Reset</button>
+      <span class="note">File diproses di browser. Tidak dikirim ke server.</span>
+    </div>
+    <div id="message" class="status">Pilih kedua file Excel untuk memulai pemeriksaan.</div>
+  </section>
+
+  <section id="results" class="hidden">
+    <section class="panel">
+      <h2>3. Pencarian Zonasi berdasarkan KBLI</h2>
+      <p class="note">Masukkan kode KBLI 5 digit untuk melihat status ITBX, kelompok DPBZ, dan parameter zonasi pada seluruh zona/subzona.</p>
+      <div class="toolbar">
+        <input id="kbliLookup" type="search" inputmode="numeric" maxlength="5" placeholder="Contoh: 56101" style="min-width:220px">
+        <button id="lookupBtn">Cari KBLI</button>
+        <span class="note">Pencarian dilakukan setelah kedua file berhasil dibaca.</span>
+      </div>
+      <div id="lookupResult"><div class="empty">Belum ada KBLI yang dicari.</div></div>
+    </section>
+    <div class="cards">
+      <div class="metric"><div class="label">KBLI unik di ITBX</div><div class="value" id="mSource">0</div></div>
+      <div class="metric"><div class="label">KBLI tercakup di DPBZ</div><div class="value" id="mCovered">0</div></div>
+      <div class="metric good"><div class="label">Zona/subzona cocok</div><div class="value" id="mZones">0/0</div></div>
+      <div class="metric" id="issueMetric"><div class="label">Temuan ketidaksesuaian</div><div class="value" id="mIssues">0</div></div>
+    </div>
+    <section class="panel">
+      <h2>4. Ringkasan hasil pemeriksaan</h2>
+      <div id="overall"></div>
+      <div class="toolbar">
+        <button id="downloadBtn">Unduh Detail Temuan (CSV)</button>
+        <button class="secondary" id="summaryBtn">Unduh Rekap Zona (CSV)</button>
+      </div>
+      <div class="note">Pemeriksaan status membandingkan kelompok I/T/B/X. Kode rinci seperti T1–T3 dan B1–B4 tetap perlu diperiksa pada sumber karena format DPBZ empat kolom hanya menyimpan kelompok status.</div>
+    </section>
+    <section class="panel">
+      <h2>5. Hasil per zona/subzona</h2>
+      <div id="zoneGrid" class="zone-grid"></div>
+    </section>
+    <section class="panel">
+      <h2>6. Detail temuan</h2>
+      <div class="toolbar">
+        <select id="filterType">
+          <option value="all">Semua temuan</option>
+          <option value="MISSING">KBLI belum masuk DPBZ</option>
+          <option value="EXTRA">KBLI tambahan di DPBZ</option>
+          <option value="STATUS">Status berbeda</option>
+          <option value="ZONE">Zona tidak cocok</option>
+          <option value="DUPLICATE">Duplikasi data</option>
+        </select>
+        <select id="filterZone"><option value="all">Semua zona</option></select>
+        <input id="searchBox" type="search" placeholder="Cari kode KBLI / nama kegiatan">
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Jenis temuan</th><th>Zona</th><th>Kode KBLI</th><th>Nama kegiatan</th><th>Status ITBX</th><th>Status DPBZ</th><th>Keterangan</th></tr></thead>
+        <tbody id="findingRows"><tr><td colspan="7" class="empty">Tidak ada temuan.</td></tr></tbody></table>
+      </div>
+      <div class="note" id="rowCount" style="margin-top:8px"></div>
+    </section>
+  </section>
+  <footer>Alat bantu pemeriksaan data · Hasil perlu ditelaah kembali terhadap dokumen RDTR/ITBX yang berlaku.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let findings=[], zoneSummary=[], resultMeta=null;
+const FAMILIES=['I','T','B','X'];
+const COLS={I:7,T:8,B:9,X:10}; // 0-based Excel columns in DPBZ: H-K
+function norm(v){return String(v??'').trim();}
+function code5(v){let s=norm(v);return /^\d{5}$/.test(s)?s:null;}
+function parseJsonList(v){
+  if(v===null||v===undefined||v==='') return [];
+  try{
+    let x=typeof v==='string'?JSON.parse(v):v;
+    let a=x?.data;
+    if(Array.isArray(a)) return a.map(v=>String(v).trim()).filter(v=>/^\d{5}$/.test(v));
+    if(typeof a==='string' && /^\d{5}$/.test(a.trim())) return [a.trim()];
+    return [];
+  }catch(e){return [];}
+}
+function displayParam(v){
+  if(v===null||v===undefined||v==='') return '-';
+  try{
+    const x=typeof v==='string'?JSON.parse(v):v;
+    const d=x && typeof x==='object' && Object.prototype.hasOwnProperty.call(x,'data')?x.data:x;
+    if(d===null||d===undefined||d==='') return '-';
+    if(Array.isArray(d)) return d.map(displayParam).join('; ')||'-';
+    if(typeof d==='object') return Object.entries(d).map(([k,val])=>`${k}: ${Array.isArray(val)?val.join(', '):val}`).join('; ')||'-';
+    return String(d);
+  }catch(e){return String(v);}
+}
+function statusFamilies(v){
+  const s=norm(v).toUpperCase(), found=new Set();
+  if(!s) return [];
+  const re=/\b([ITBX])\s*\d*\b/g; let m;
+  while((m=re.exec(s))!==null) found.add(m[1]);
+  return FAMILIES.filter(x=>found.has(x));
+}
+function statusTokens(v){
+  const s=norm(v).toUpperCase(), found=new Set();
+  if(!s) return [];
+  const re=/\b([ITBX])\s*\d*\b/g; let m;
+  while((m=re.exec(s))!==null) found.add(m[0].replace(/\s+/g,''));
+  return [...found];
+}
+async function readWorkbook(file){
+  if(!window.XLSX) throw new Error('Pustaka pembaca Excel belum termuat. Periksa koneksi internet lalu muat ulang aplikasi.');
+  const buf=await file.arrayBuffer();
+  return XLSX.read(buf,{type:'array',cellDates:false});
+}
+function findItbxSheet(wb){
+  return wb.Sheets['ITBX'] || wb.Sheets[wb.SheetNames[0]];
+}
+function parseITBX(wb){
+  const ws=findItbxSheet(wb), rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+  // Header ITBX adalah header bertingkat pada bagian atas tabel (baris 26 dan 28
+  // pada file referensi). Jangan memindai seluruh sheet karena nilai I/T/B/X
+  // pada isi matriks dapat keliru terbaca sebagai kode zona.
+  const headerStart=22, headerEnd=30; // indeks 0-based, mencakup baris Excel 23–31
+  const zoneCode=/^[A-Z][A-Z0-9]*(?:-[0-9]+)?$/;
+  const byCol=new Map();
+  for(let r=headerStart;r<headerEnd && r<rows.length;r++){
+    const row=rows[r]||[];
+    for(let c=2;c<row.length;c++){
+      const z=norm(row[c]).toUpperCase();
+      if(z && zoneCode.test(z)){
+        // Baris header yang lebih bawah menggantikan zona induk dengan subzona.
+        byCol.set(c,{zone:z,row:r});
+      }
+    }
+  }
+  const colEntries=[...byCol.entries()].sort((a,b)=>a[0]-b[0]);
+  if(colEntries.length<20) throw new Error(`Header hanya terbaca ${colEntries.length} zona/subzona. Pastikan file ITBX menggunakan format referensi yang benar.`);
+  const zones=colEntries.map(([col,v])=>({zone:v.zone,col}));
+  const uniqueZones=[...new Set(zones.map(x=>x.zone))];
+  if(uniqueZones.length!==colEntries.length){
+    throw new Error('Ditemukan kode zona/subzona ganda pada header ITBX. Periksa baris header sumber.');
+  }
+  const activities=new Map();
+  const dataStart=headerEnd;
+  for(let r=dataStart;r<rows.length;r++){
+    const row=rows[r]||[], code=code5(row[0]);
+    if(!code) continue;
+    const name=norm(row[1]);
+    if(!activities.has(code)) activities.set(code,{name,status:{},statusDetails:{}});
+    const act=activities.get(code);
+    if(!act.name && name) act.name=name;
+    zones.forEach(z=>{
+      const f=statusFamilies(row[z.col]);
+      const tokens=statusTokens(row[z.col]);
+      if(f.length){
+        // Satu KBLI dapat muncul lebih dari sekali pada bagian berbeda di tabel ITBX.
+        // Gabungkan status kelompok dan kode rinci dari seluruh kemunculan.
+        const prior=act.status[z.zone]||[];
+        act.status[z.zone]=FAMILIES.filter(fam=>prior.includes(fam)||f.includes(fam));
+        const priorTokens=act.statusDetails[z.zone]||[];
+        act.statusDetails[z.zone]=[...new Set([...priorTokens,...tokens])];
+      }
+    });
+  }
+  return {zones:uniqueZones,activities};
+}
+function parseDPBZ(wb){
+  const ws=wb.Sheets[wb.SheetNames[0]];
+  const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+  if(!rows.length) throw new Error('Sheet DPBZ kosong.');
+  const headers=(rows[0]||[]).map(norm);
+  const expected=['nilai_kolom_unik','bgnizn','bgntbt','bgnbst','bgntbs'];
+  const idx={zone:headers.indexOf('nilai_kolom_unik'),I:headers.indexOf('bgnizn'),T:headers.indexOf('bgntbt'),B:headers.indexOf('bgnbst'),X:headers.indexOf('bgntbs')};
+  if(idx.zone<0 || FAMILIES.some(f=>idx[f]<0)) throw new Error('Format DPBZ tidak dikenali. Pastikan kolom nilai_kolom_unik, bgnizn, bgntbt, bgnbst, bgntbs tersedia.');
+  const zones=new Map(), duplicates=[];
+  for(let r=1;r<rows.length;r++){
+    const row=rows[r]||[], z=norm(row[idx.zone]); if(!z) continue;
+    if(zones.has(z)){duplicates.push({type:'DUPLICATE',zone:z,code:'',name:'',itbx:'',dpbz:'',detail:'Zona/subzona muncul lebih dari satu baris di DPBZ.'});continue;}
+    const sets={};
+    FAMILIES.forEach(f=>sets[f]=new Set(parseJsonList(row[idx[f]])));
+    const params={};
+    ['kdb','klb','kdh','gsb','ktb','ktgbgn','ketrgn'].forEach(k=>{
+      const j=headers.indexOf(k);
+      params[k]=j>=0?displayParam(row[j]):'';
+    });
+    zones.set(z,{...sets,params});
+  }
+  return {zones,duplicates,headers};
+}
+function compare(itbx,dpbz){
+  findings=[...dpbz.duplicates];
+  const srcCodes=new Set(itbx.activities.keys()), outCodes=new Set();
+  dpbz.zones.forEach(zoneData=>FAMILIES.forEach(f=>zoneData[f].forEach(c=>outCodes.add(c))));
+  const missingZones=itbx.zones.filter(z=>!dpbz.zones.has(z));
+  const extraZones=[...dpbz.zones.keys()].filter(z=>!itbx.zones.includes(z));
+  missingZones.forEach(z=>findings.push({type:'ZONE',zone:z,code:'',name:'',itbx:'Ada',dpbz:'Tidak ada',detail:'Zona/subzona pada ITBX tidak ditemukan di DPBZ.'}));
+  extraZones.forEach(z=>findings.push({type:'ZONE',zone:z,code:'',name:'',itbx:'Tidak ada',dpbz:'Ada',detail:'Zona/subzona DPBZ tidak ditemukan pada header zona ITBX.'}));
+  // Check every ITBX activity-zone cell against DPBZ family arrays.
+  for(const z of itbx.zones){
+    const zoneData=dpbz.zones.get(z);
+    if(!zoneData) continue;
+    const sets=zoneData;
+    for(const [code,act] of itbx.activities){
+      const src=act.status[z]||[];
+      const dst=FAMILIES.filter(f=>sets[f].has(code));
+      if(!src.length && dst.length){
+        findings.push({type:'EXTRA',zone:z,code,name:act.name,itbx:'Kosong',dpbz:dst.join(', '),detail:'KBLI tercantum pada DPBZ, tetapi sel ITBX untuk zona ini kosong.'});
+      }else if(src.length && !dst.length){
+        findings.push({type:'MISSING',zone:z,code,name:act.name,itbx:src.join(', '),dpbz:'Tidak ada',detail:'KBLI berstatus pada ITBX belum tercantum di kelompok status DPBZ.'});
+      }else if(src.length && dst.length && (src.length!==dst.length || src.some(f=>!dst.includes(f)))){
+        findings.push({type:'STATUS',zone:z,code,name:act.name,itbx:src.join(', '),dpbz:dst.join(', '),detail:'Kelompok status ITBX dan DPBZ berbeda.'});
+      }
+    }
+    // Detect DPBZ codes absent from the ITBX master list.
+    for(const f of FAMILIES) for(const code of sets[f]){
+      if(!srcCodes.has(code)) findings.push({type:'EXTRA',zone:z,code,name:'',itbx:'Tidak ditemukan',dpbz:f,detail:'Kode KBLI tidak ditemukan dalam daftar KBLI 5 digit pada ITBX.'});
+    }
+    // Duplicate membership within different family columns is allowed only if source has combined statuses.
+  }
+  const byZone=itbx.zones.map(z=>{
+    const n=findings.filter(x=>x.zone===z).length;
+    return {zone:z,issues:n,sourceActivities:itbx.activities.size};
+  });
+  return {findings,byZone,sourceCount:srcCodes.size,outputCount:outCodes.size,missingZones,extraZones};
+}
+function lookupKBLI(){
+  if(!resultMeta) return;
+  const code=norm($('kbliLookup').value);
+  const host=$('lookupResult');
+  if(!/^\d{5}$/.test(code)){
+    host.innerHTML='<div class="status error">Masukkan kode KBLI tepat 5 digit.</div>';return;
+  }
+  const act=resultMeta.itbx.activities.get(code);
+  if(!act){
+    host.innerHTML=`<div class="status error">KBLI ${esc(code)} tidak ditemukan dalam daftar KBLI 5 digit pada file ITBX.</div>`;return;
+  }
+  const rows=resultMeta.itbx.zones.map(z=>{
+    const source=(act.status[z]||[]);
+    const zoneData=resultMeta.dpbz.zones.get(z);
+    const target=zoneData?FAMILIES.filter(f=>zoneData[f].has(code)):[];
+    const match=source.length===target.length && source.every(f=>target.includes(f));
+    const p=zoneData?.params||{};
+    const param=(key)=>p[key]||'-';
+    const sourceText=(act.statusDetails[z]||[]).length?act.statusDetails[z].join(', '):'Kosong';
+    const targetText=target.length?target.join(', '):'Tidak tercantum';
+    return `<tr>
+      <td><b>${esc(z)}</b></td>
+      <td>${source.length?`<span class="pill">${esc(sourceText)}</span>`:'<span class="pill">Kosong</span>'}</td>
+      <td>${target.length?`<span class="pill">${esc(targetText)}</span>`:'<span class="pill">Tidak tercantum</span>'}</td>
+      <td><span class="pill ${match?'ok':'bad'}">${match?'Sesuai':'Perlu cek'}</span></td>
+      <td>${esc(param('kdb'))}</td><td>${esc(param('klb'))}</td><td>${esc(param('kdh'))}</td>
+      <td>${esc(param('gsb'))}</td><td>${esc(param('ktb'))}</td><td>${esc(param('ktgbgn'))}</td>
+      <td>${esc(param('ketrgn'))}</td>
+    </tr>`;
+  }).join('');
+  const nSource=rows?resultMeta.itbx.zones.filter(z=>(act.status[z]||[]).length).length:0;
+  const nMatches=resultMeta.itbx.zones.filter(z=>{
+    const src=act.status[z]||[], zd=resultMeta.dpbz.zones.get(z);
+    const dst=zd?FAMILIES.filter(f=>zd[f].has(code)):[];
+    return src.length===dst.length&&src.every(f=>dst.includes(f));
+  }).length;
+  host.innerHTML=`<div class="status success"><b>${esc(code)} — ${esc(act.name||'Nama kegiatan tidak tersedia')}</b><br>
+    Ditemukan pada master ITBX. Tercantum dengan status pada ${nSource} dari ${resultMeta.itbx.zones.length} zona/subzona. Kesesuaian kelompok ITBX–DPBZ: ${nMatches}/${resultMeta.itbx.zones.length} zona/subzona.</div>
+    <div class="table-wrap" style="margin-top:12px"><table style="min-width:1120px"><thead><tr>
+      <th>Zona/subzona</th><th>Status ITBX sumber</th><th>Kelompok DPBZ</th><th>Hasil</th>
+      <th>KDB</th><th>KLB</th><th>KDH</th><th>GSB</th><th>KTB</th><th>Ketinggian</th><th>Ketentuan khusus</th>
+    </tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="note" style="margin-top:8px">Status ITBX menampilkan kode yang tercantum pada sumber. Kolom DPBZ menampilkan kelompok I/T/B/X. Parameter teknis mengikuti nilai yang tersimpan pada baris zona DPBZ.</p>`;
+}
+function labelType(t){return ({MISSING:'Belum masuk DPBZ',EXTRA:'Data berlebih',STATUS:'Status berbeda',ZONE:'Zona tidak cocok',DUPLICATE:'Duplikasi'})[t]||t;}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+  const r=resultMeta; $('results').classList.remove('hidden');
+  $('mSource').textContent=r.sourceCount.toLocaleString('id-ID');
+  $('mCovered').textContent=r.outputCount.toLocaleString('id-ID');
+  $('mZones').textContent=`${r.itbx.zones.length-r.missingZones.length}/${r.itbx.zones.length}`;
+  $('mIssues').textContent=findings.length.toLocaleString('id-ID');
+  $('issueMetric').className='metric '+(findings.length?'bad':'good');
+  $('overall').innerHTML=findings.length===0
+   ?'<span class="pill ok">LULUS PEMERIKSAAN KELOMPOK STATUS</span><p>Seluruh kode KBLI dan status kelompok I/T/B/X pada zona yang dibandingkan sesuai.</p>'
+   :`<span class="pill bad">DITEMUKAN ${findings.length.toLocaleString('id-ID')} TEMUAN</span><p>Periksa daftar detail di bawah. Temuan dapat berupa KBLI hilang, data berlebih, status berbeda, zona tidak cocok, atau duplikasi zona.</p>`;
+  $('zoneGrid').innerHTML=r.byZone.map(x=>`<div class="zone"><strong>${esc(x.zone)}</strong><span>${x.issues?`<b style="color:#b33">${x.issues} temuan</b>`:'Tidak ada temuan'}</span></div>`).join('');
+  const zs=[...new Set(findings.map(x=>x.zone).filter(Boolean))].sort();
+  $('filterZone').innerHTML='<option value="all">Semua zona</option>'+zs.map(z=>`<option value="${esc(z)}">${esc(z)}</option>`).join('');
+  renderFindings();
+}
+function renderFindings(){
+  const type=$('filterType').value, zone=$('filterZone').value, q=$('searchBox').value.trim().toLowerCase();
+  const list=findings.filter(x=>(type==='all'||x.type===type)&&(zone==='all'||x.zone===zone)&&(!q||[x.code,x.name,x.zone,x.detail].join(' ').toLowerCase().includes(q)));
+  $('findingRows').innerHTML=list.length?list.slice(0,1500).map(x=>`<tr><td><span class="pill ${x.type==='STATUS'||x.type==='MISSING'||x.type==='EXTRA'?'warn':'bad'}">${labelType(x.type)}</span></td><td>${esc(x.zone)}</td><td class="code">${esc(x.code)}</td><td>${esc(x.name)}</td><td>${esc(x.itbx)}</td><td>${esc(x.dpbz)}</td><td>${esc(x.detail)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">Tidak ada temuan untuk filter ini.</td></tr>';
+  $('rowCount').textContent=`Menampilkan ${Math.min(list.length,1500)} dari ${list.length.toLocaleString('id-ID')} temuan yang sesuai filter.`;
+}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"';}
+function downloadCSV(name,rows){
+  const csv='\uFEFF'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);
+}
+async function runCheck(){
+  $('checkBtn').disabled=true;$('message').className='status';$('message').textContent='Membaca dan membandingkan file Excel...';
+  try{
+    const [iw,dw]=await Promise.all([readWorkbook($('itbxFile').files[0]),readWorkbook($('dpbzFile').files[0])]);
+    const itbx=parseITBX(iw), dpbz=parseDPBZ(dw), result=compare(itbx,dpbz);
+    resultMeta={...result,itbx,dpbz};
+    render();
+    $('message').className='status '+(findings.length?'error':'success');
+    $('message').textContent=findings.length?`Pemeriksaan selesai. Ditemukan ${findings.length.toLocaleString('id-ID')} temuan.`:'Pemeriksaan selesai. Tidak ditemukan perbedaan pada kelompok status I/T/B/X.';
+  }catch(e){$('message').className='status error';$('message').textContent='Gagal memeriksa: '+e.message;$('results').classList.add('hidden');}
+  finally{$('checkBtn').disabled=!($('itbxFile').files[0]&&$('dpbzFile').files[0]);}
+}
+['itbxFile','dpbzFile'].forEach(id=>$(id).addEventListener('change',()=>{
+  const f=$(id).files[0];$(id.replace('File','Name')).textContent=f?f.name:'Belum ada file dipilih';
+  $('checkBtn').disabled=!($('itbxFile').files[0]&&$('dpbzFile').files[0]);
+}));
+$('checkBtn').addEventListener('click',runCheck);
+$('lookupBtn').addEventListener('click',lookupKBLI);
+$('kbliLookup').addEventListener('keydown',e=>{if(e.key==='Enter')lookupKBLI();});
+$('resetBtn').addEventListener('click',()=>{
+  $('itbxFile').value='';$('dpbzFile').value='';$('itbxName').textContent='Belum ada file dipilih';$('dpbzName').textContent='Belum ada file dipilih';$('checkBtn').disabled=true;$('results').classList.add('hidden');$('message').className='status';$('message').textContent='Pilih kedua file Excel untuk memulai pemeriksaan.';findings=[];resultMeta=null;
+});
+['filterType','filterZone','searchBox'].forEach(id=>$(id).addEventListener('input',renderFindings));
+$('downloadBtn').addEventListener('click',()=>downloadCSV('Temuan_Integrasi_ITBX_DPBZ.csv',[['Jenis','Zona','Kode KBLI','Nama Kegiatan','Status ITBX','Status DPBZ','Keterangan'],...findings.map(x=>[labelType(x.type),x.zone,x.code,x.name,x.itbx,x.dpbz,x.detail])]));
+$('summaryBtn').addEventListener('click',()=>downloadCSV('Rekap_Pemeriksaan_per_Zona.csv',[['Zona','Jumlah Temuan'],...resultMeta.byZone.map(x=>[x.zone,x.issues])]));
+</script>
+</body>
+</html>
